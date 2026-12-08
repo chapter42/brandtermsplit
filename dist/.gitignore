@@ -1,0 +1,9 @@
+# Exports and client data never go in the repo
+*.csv
+*.xlsx
+
+__pycache__/
+.venv/
+.env
+.DS_Store
+.streamlit/secrets.toml
