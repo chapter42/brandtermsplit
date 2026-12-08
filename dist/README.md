@@ -13,8 +13,9 @@ It runs on your own machine only. There is no Google login in the app and no hos
 ### What you need
 
 - Python 3.11 or newer.
-- The [gcloud CLI](https://cloud.google.com/sdk/docs/install), logged in with `gcloud auth login`, with an
-  account that may run queries in the project of the dataset.
+- Optional: the [gcloud CLI](https://cloud.google.com/sdk/docs/install), logged in with `gcloud auth login`.
+  With it the app runs the query for you. Without it the app shows the query and you run it yourself in the
+  BigQuery console.
 - The Search Console bulk export switched on for the property, so BigQuery holds a
   `searchdata_site_impression` table. The export has no backfill: weeks before it was switched on are missing.
 
@@ -31,7 +32,7 @@ Python packages, all in `requirements.txt`:
 | `scipy` | Needed by scikit-learn |
 | `requests` | The calls to BigQuery in step 1 |
 
-Outside Python: only the gcloud CLI, and only for step 1. No database, no API keys, no `.env` file.
+Outside Python: nothing required. The gcloud CLI is optional, and only used in step 1. No database, no API keys, no `.env` file.
 
 ### Start it
 
@@ -42,7 +43,7 @@ git clone https://github.com/chapter42/brandtermsplit-standalone.git
 cd brandtermsplit-standalone
 python3 -m venv .venv && source .venv/bin/activate    # optional, keeps the packages apart
 pip install -r requirements.txt
-gcloud auth login                                     # once, for step 1
+gcloud auth login                                     # optional, once: lets the app run the query
 ```
 
 Every time after that, from inside the folder:
@@ -115,8 +116,9 @@ Click a block, bar or dot in a chart to see the queries behind it.
 - Nothing else. The analysis runs on your machine and Streamlit's usage statistics are switched off in
   `.streamlit/config.toml`.
 
-Without the gcloud CLI the app only shows the query. Run it in the BigQuery console, save the result as
-CSV and upload it in step 2.
+Without the gcloud CLI everything else works the same. The app shows the query in step 1; run it in the
+BigQuery console, save the result as CSV and upload it in step 2. The console downloads at most 10 MB to
+your computer; save a larger result as CSV to Google Drive and download it from there.
 
 ### Files
 
@@ -150,8 +152,9 @@ Alles draait op je eigen computer. De app heeft geen Google-login en er is geen 
 ### Wat je nodig hebt
 
 - Python 3.11 of nieuwer.
-- De [gcloud CLI](https://cloud.google.com/sdk/docs/install), ingelogd met `gcloud auth login`, met een
-  account dat query's mag draaien in het project van de dataset.
+- Optioneel: de [gcloud CLI](https://cloud.google.com/sdk/docs/install), ingelogd met `gcloud auth login`.
+  Daarmee draait de app de query voor je. Zonder gcloud toont de app de query en draai je hem zelf in de
+  BigQuery-console.
 - De bulkexport van Search Console moet aanstaan voor de property, zodat er in BigQuery een tabel
   `searchdata_site_impression` staat. De export vult niets met terugwerkende kracht aan: weken van voor het
   aanzetten ontbreken.
@@ -169,7 +172,7 @@ Python-pakketten, allemaal in `requirements.txt`:
 | `scipy` | Nodig voor scikit-learn |
 | `requests` | De aanroepen naar BigQuery in stap 1 |
 
-Buiten Python: alleen de gcloud CLI, en alleen voor stap 1. Geen database, geen API-sleutels, geen `.env`-bestand.
+Buiten Python: niets verplicht. De gcloud CLI is optioneel en wordt alleen in stap 1 gebruikt. Geen database, geen API-sleutels, geen `.env`-bestand.
 
 ### Starten
 
@@ -180,7 +183,7 @@ git clone https://github.com/chapter42/brandtermsplit-standalone.git
 cd brandtermsplit-standalone
 python3 -m venv .venv && source .venv/bin/activate    # optioneel, houdt de pakketten apart
 pip install -r requirements.txt
-gcloud auth login                                     # eenmalig, voor stap 1
+gcloud auth login                                     # optioneel, eenmalig: dan draait de app de query
 ```
 
 Daarna elke keer, vanuit de map:
@@ -254,8 +257,9 @@ Klik in een grafiek op een blok, staaf of punt om de zoekopdrachten erachter te 
 - Verder nergens mee. De analyse draait op je eigen computer en de gebruiksstatistieken van Streamlit staan
   uit in `.streamlit/config.toml`.
 
-Zonder de gcloud CLI toont de app alleen de query. Draai die dan in de BigQuery-console, sla het resultaat
-op als CSV en upload het in stap 2.
+Zonder de gcloud CLI werkt de rest precies hetzelfde. De app toont in stap 1 de query; draai die in de
+BigQuery-console, sla het resultaat op als CSV en upload het in stap 2. De console downloadt maximaal 10 MB
+naar je computer; sla een groter resultaat op als CSV in Google Drive en download het daar.
 
 ### Bestanden
 
