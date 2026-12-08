@@ -18,14 +18,41 @@ It runs on your own machine only. There is no Google login in the app and no hos
 - The Search Console bulk export switched on for the property, so BigQuery holds a
   `searchdata_site_impression` table. The export has no backfill: weeks before it was switched on are missing.
 
-### Run it
+### Dependencies
+
+Python packages, all in `requirements.txt`:
+
+| Package | Used for |
+| --- | --- |
+| `streamlit` 1.50 or newer | The app itself |
+| `pandas` 2.2 or newer | Reading the CSV and all tables |
+| `plotly` 6.0 or newer | The charts |
+| `scikit-learn` 1.5 or newer | The semantic clusters (TF-IDF and k-means) |
+| `scipy` | Needed by scikit-learn |
+| `requests` | The calls to BigQuery in step 1 |
+
+Outside Python: only the gcloud CLI, and only for step 1. No database, no API keys, no `.env` file.
+
+### Start it
+
+The first time:
 
 ```bash
+git clone https://github.com/chapter42/brandtermsplit-standalone.git
+cd brandtermsplit-standalone
+python3 -m venv .venv && source .venv/bin/activate    # optional, keeps the packages apart
 pip install -r requirements.txt
+gcloud auth login                                     # once, for step 1
+```
+
+Every time after that, from inside the folder:
+
+```bash
+source .venv/bin/activate     # only if you made the .venv
 streamlit run app.py
 ```
 
-The app opens on http://localhost:8501.
+The app opens in your browser on http://localhost:8501. Stop it with Ctrl+C in the terminal.
 
 ### How it works
 
@@ -129,14 +156,42 @@ Alles draait op je eigen computer. De app heeft geen Google-login en er is geen 
   `searchdata_site_impression` staat. De export vult niets met terugwerkende kracht aan: weken van voor het
   aanzetten ontbreken.
 
+### Dependencies
+
+Python-pakketten, allemaal in `requirements.txt`:
+
+| Pakket | Waarvoor |
+| --- | --- |
+| `streamlit` 1.50 of nieuwer | De app zelf |
+| `pandas` 2.2 of nieuwer | Het inlezen van de CSV en alle tabellen |
+| `plotly` 6.0 of nieuwer | De grafieken |
+| `scikit-learn` 1.5 of nieuwer | De semantische clusters (TF-IDF en k-means) |
+| `scipy` | Nodig voor scikit-learn |
+| `requests` | De aanroepen naar BigQuery in stap 1 |
+
+Buiten Python: alleen de gcloud CLI, en alleen voor stap 1. Geen database, geen API-sleutels, geen `.env`-bestand.
+
 ### Starten
 
+De eerste keer:
+
 ```bash
+git clone https://github.com/chapter42/brandtermsplit-standalone.git
+cd brandtermsplit-standalone
+python3 -m venv .venv && source .venv/bin/activate    # optioneel, houdt de pakketten apart
 pip install -r requirements.txt
+gcloud auth login                                     # eenmalig, voor stap 1
+```
+
+Daarna elke keer, vanuit de map:
+
+```bash
+source .venv/bin/activate     # alleen als je de .venv hebt gemaakt
 streamlit run app.py
 ```
 
-De app opent op http://localhost:8501. De schermteksten zijn Engels.
+De app opent in je browser op http://localhost:8501. Stoppen doe je met Ctrl+C in de terminal.
+De schermteksten zijn Engels.
 
 ### Hoe het werkt
 
