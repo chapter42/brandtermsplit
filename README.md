@@ -90,6 +90,14 @@ column names include:
   Dates are grouped into Monday-to-Sunday weeks; quarter labels like `2025-Q1` also work. Other tabs sum the
   weeks per query. `sql/branded_queries_by_week.sql` fetches this from the Search Console bulk export in BigQuery.
 
+### BigQuery bulk export (local)
+
+`python dist/bigquery_export.py` asks for the dataset, the period, the brand (optional; empty fetches all
+queries) and the countries (optional), prints the query, shows how much data it scans and saves the result
+as a CSV in `dist/`. Upload that file in the app: it holds the week, the average position and the clicks
+per market, so every tab works. Needs the gcloud CLI, logged in with an account that may run queries in
+the project of the dataset.
+
 When a column isn't recognised, pick it yourself under *Columns* in the sidebar. Both the English and
 the Dutch Search Console interface export work as-is (note that the interface only exports the top
 1,000 queries).

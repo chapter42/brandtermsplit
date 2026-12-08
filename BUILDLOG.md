@@ -115,3 +115,20 @@
   `analysis` module in memory. A reboot of the app fixed it; no code change.
 - Search Console period picker: the range picker reran the app after the first click, closing the calendar
   before an end date could be picked. Replaced with separate "From" and "To" pickers plus a start ≤ end check.
+
+## 2026-12-08
+
+- `dist/bigquery_export.py`: local script that asks for dataset, period, brand (optional) and countries
+  (optional), builds the weekly query on the Search Console bulk export, shows the bytes scanned (dry run)
+  and writes the result as a CSV the app loads as is (week, average position, clicks per market).
+  Uses the gcloud login and the BigQuery REST API through `requests`; no new dependency.
+- Dates snap to whole weeks (start back to Monday, end back to Sunday). No `ORDER BY`: the app doesn't need
+  it and it can exhaust memory on large results.
+
+**Broke / fixed**
+- `urllib` failed on the python.org build (no CA certificates); switched to `requests`.
+
+**Next**
+- The query job runs in the project of the dataset. A client dataset where we may only read needs a
+  separate billing project; not built yet.
+
