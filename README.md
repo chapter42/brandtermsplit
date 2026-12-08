@@ -90,13 +90,14 @@ column names include:
   Dates are grouped into Monday-to-Sunday weeks; quarter labels like `2025-Q1` also work. Other tabs sum the
   weeks per query. `sql/branded_queries_by_week.sql` fetches this from the Search Console bulk export in BigQuery.
 
-### BigQuery bulk export (local)
+### Standalone version with the BigQuery bulk export (local)
 
-`python dist/bigquery_export.py` asks for the dataset, the period, the brand (optional; empty fetches all
-queries) and the countries (optional), prints the query, shows how much data it scans and saves the result
-as a CSV in `dist/`. Upload that file in the app: it holds the week, the average position and the clicks
-per market, so every tab works. Needs the gcloud CLI, logged in with an account that may run queries in
-the project of the dataset.
+`dist/` holds a version of the whole suite that runs on its own: `cd dist && streamlit run app.py`. It starts
+with the BigQuery step: fill in the dataset, the period, the brand (optional; empty fetches all queries) and
+the countries (optional), and the app builds the query on the Search Console bulk export, shows how much data
+it scans and saves the result as a CSV. That file holds the week, the average position and the clicks per
+market, so every tab works. It has no Google login; step 1 uses the gcloud CLI. `python dist/bigquery_export.py`
+does the same step from the terminal, and its CSV also loads in the hosted app. See `dist/README.md`.
 
 When a column isn't recognised, pick it yourself under *Columns* in the sidebar. Both the English and
 the Dutch Search Console interface export work as-is (note that the interface only exports the top

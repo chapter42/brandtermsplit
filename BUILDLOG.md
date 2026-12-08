@@ -128,7 +128,19 @@
 **Broke / fixed**
 - `urllib` failed on the python.org build (no CA certificates); switched to `requests`.
 
+**Standalone suite in `dist/`**
+- `dist/` now runs on its own: `app.py`, `analysis.py`, `bigquery_export.py`, `requirements.txt`, a README and
+  a Streamlit config that switches off usage statistics.
+- `dist/app.py` is its own version: the Search Console login is gone (no `gsc.py`, no secrets, plain
+  `streamlit` instead of `streamlit[auth]`) and the sidebar has two steps. Step 1 builds the BigQuery query
+  from a form, shows the bytes scanned and saves the CSV in the folder; step 2 opens that file. The app starts
+  on step 1 while the folder holds no CSV.
+- `dist/analysis.py` is a copy; `tests/test_dist.py` fails when it differs from the root file.
+- Checked in a copy of the folder outside the repo: step 1, dry run, a real export (1,078 rows, 9 weeks),
+  then step 2 with all 12 tabs and Themes over time on the weekly data.
+
 **Next**
 - The query job runs in the project of the dataset. A client dataset where we may only read needs a
   separate billing project; not built yet.
 
+- Changes to `app.py` in the root don't reach `dist/app.py` by themselves; port them by hand.

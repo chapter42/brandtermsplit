@@ -6,13 +6,12 @@ It asks for the dataset, the period, the brand (optional) and the countries (opt
 shows how much data it scans (a free dry run) and writes the result next to this file. The CSV loads in the
 app as is: query, week, total_clicks, total_impressions, avg_position and clicks_<market> per country.
 
-Needs `requests` (already in requirements.txt) and the gcloud CLI, logged in (`gcloud auth login`) with an account that may run queries in the project
-of the dataset. Without gcloud it only prints the query: run that in the BigQuery console and save the
-result as CSV.
+Needs `requests` (in requirements.txt) and the gcloud CLI, logged in (`gcloud auth login`) with an account
+that may run queries in the project of the dataset. Without gcloud it only prints the query: run that in the
+BigQuery console and save the result as CSV.
 """
 
 import csv
-import json
 import re
 import shutil
 import subprocess
