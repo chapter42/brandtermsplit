@@ -115,3 +115,38 @@
   `analysis` module in memory. A reboot of the app fixed it; no code change.
 - Search Console period picker: the range picker reran the app after the first click, closing the calendar
   before an end date could be picked. Replaced with separate "From" and "To" pickers plus a start ≤ end check.
+
+## 2026-12-08
+
+- `dist/bigquery_export.py`: local script that asks for dataset, period, brand (optional) and countries
+  (optional), builds the weekly query on the Search Console bulk export, shows the bytes scanned (dry run)
+  and writes the result as a CSV the app loads as is (week, average position, clicks per market).
+  Uses the gcloud login and the BigQuery REST API through `requests`; no new dependency.
+- Dates snap to whole weeks (start back to Monday, end back to Sunday). No `ORDER BY`: the app doesn't need
+  it and it can exhaust memory on large results.
+
+**Broke / fixed**
+- `urllib` failed on the python.org build (no CA certificates); switched to `requests`.
+
+**Standalone suite in `dist/`**
+- `dist/` now runs on its own: `app.py`, `analysis.py`, `bigquery_export.py`, `requirements.txt`, a README and
+  a Streamlit config that switches off usage statistics.
+- `dist/app.py` is its own version: the Search Console login is gone (no `gsc.py`, no secrets, plain
+  `streamlit` instead of `streamlit[auth]`) and the sidebar has two steps. Step 1 builds the BigQuery query
+  from a form, shows the bytes scanned and saves the CSV in the folder; step 2 opens that file. The app starts
+  on step 1 while the folder holds no CSV.
+- `dist/analysis.py` is a copy; `tests/test_dist.py` fails when it differs from the root file.
+- Checked in a copy of the folder outside the repo: step 1, dry run, a real export (1,078 rows, 9 weeks),
+  then step 2 with all 12 tabs and Themes over time on the weekly data.
+
+**Next**
+- Changes to `app.py` in the root don't reach `dist/app.py` by themselves; port them by hand.
+
+## 2026-12-29
+
+- Billing project for read-only datasets: `bq.job_project(dataset, billing)` picks the project the query job
+  runs in. Step 1 in `dist/app.py` and `dist/bigquery_export.py` got an optional "Billing project" field; empty
+  keeps the old behaviour (the project of the dataset). The caption and the terminal name the project used.
+- A 403 that names `bigquery.jobs.create` now ends with a hint to fill in the billing project.
+- Tested with a faked BigQuery API: the job URL carries the billing project, the SQL still reads the client
+  dataset. Not run against a real read-only client dataset.

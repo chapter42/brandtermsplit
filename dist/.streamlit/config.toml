@@ -1,0 +1,3 @@
+# Local only: Streamlit sends no usage statistics.
+[browser]
+gatherUsageStats = false
