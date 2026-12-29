@@ -198,6 +198,15 @@ def query_step():
         f"{project}.searchconsole" if project else "",
         placeholder="my-project.searchconsole",
     ).strip()
+    billing = ""
+    if has_gcloud:
+        billing = st.text_input(
+            "Billing project (optional)",
+            placeholder="empty = the project of the dataset",
+            help="The project the query job runs in and is billed to. Fill it in for a dataset you may only read, "
+            "such as a client's: a project of your own where you may run queries. Empty runs the job in the "
+            "project of the dataset.",
+        )
     c1, c2 = st.columns(2)
     start = c1.date_input("From", first, format="YYYY-MM-DD")
     end = c2.date_input("To", last, format="YYYY-MM-DD")
@@ -218,6 +227,7 @@ def query_step():
     try:
         start, end = bq.whole_weeks(start, end)
         sql = bq.build_sql(dataset, start, end, brands, countries)
+        job_project = bq.job_project(dataset, billing)
     except ValueError as err:
         st.warning(str(err))
         return
@@ -230,12 +240,11 @@ def query_step():
             f"console, save the result as CSV and upload that file under **{STEP_ANALYSE}** in the sidebar."
         )
         return
-    job_project = dataset.split(".")[0]
     c1, c2 = st.columns(2)
     check = c1.button("Check how much data it scans (free)", width="stretch")
     run = c2.button("Run in BigQuery and save the CSV", type="primary", width="stretch")
     st.caption(
-        "Runs with your gcloud login, in the project of the dataset. Or run the query in the BigQuery console, "
+        f"Runs with your gcloud login, in project `{job_project}`. Or run the query in the BigQuery console, "
         f"save the result as CSV and upload it under **{STEP_ANALYSE}**."
     )
     if not (check or run):

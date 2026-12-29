@@ -140,7 +140,13 @@
   then step 2 with all 12 tabs and Themes over time on the weekly data.
 
 **Next**
-- The query job runs in the project of the dataset. A client dataset where we may only read needs a
-  separate billing project; not built yet.
-
 - Changes to `app.py` in the root don't reach `dist/app.py` by themselves; port them by hand.
+
+## 2026-12-29
+
+- Billing project for read-only datasets: `bq.job_project(dataset, billing)` picks the project the query job
+  runs in. Step 1 in `dist/app.py` and `dist/bigquery_export.py` got an optional "Billing project" field; empty
+  keeps the old behaviour (the project of the dataset). The caption and the terminal name the project used.
+- A 403 that names `bigquery.jobs.create` now ends with a hint to fill in the billing project.
+- Tested with a faked BigQuery API: the job URL carries the billing project, the SQL still reads the client
+  dataset. Not run against a real read-only client dataset.

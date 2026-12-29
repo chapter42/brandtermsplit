@@ -96,7 +96,8 @@ column names include:
 with the BigQuery step: fill in the dataset, the period, the brand (optional; empty fetches all queries) and
 the countries (optional), and the app builds the query on the Search Console bulk export, shows how much data
 it scans and saves the result as a CSV. That file holds the week, the average position and the clicks per
-market, so every tab works. It has no Google login; step 1 uses the gcloud CLI. `python dist/bigquery_export.py`
+market, so every tab works. It has no Google login; step 1 uses the gcloud CLI. For a client dataset you may
+only read, fill in a billing project of your own and the query job runs there. `python dist/bigquery_export.py`
 does the same step from the terminal, and its CSV also loads in the hosted app. See `dist/README.md`.
 
 When a column isn't recognised, pick it yourself under *Columns* in the sidebar. Both the English and

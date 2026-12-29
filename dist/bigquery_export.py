@@ -6,8 +6,9 @@ It asks for the dataset, the period, the brand (optional) and the countries (opt
 shows how much data it scans (a free dry run) and writes the result next to this file. The CSV loads in the
 app as is: query, week, total_clicks, total_impressions, avg_position and clicks_<market> per country.
 
-Needs `requests` (in requirements.txt) and the gcloud CLI, logged in (`gcloud auth login`) with an account
-that may run queries in the project of the dataset. Without gcloud it only prints the query: run that in the
+Needs `requests` (in requirements.txt) and the gcloud CLI, logged in (`gcloud auth login`). The query job runs
+in the project of the dataset, unless you name a billing project: a project where your account may run queries.
+Use that for a client dataset you may only read. Without gcloud it only prints the query: run that in the
 BigQuery console and save the result as CSV.
 """
 
@@ -27,6 +28,10 @@ PAGE_ROWS = 50_000
 MARKET_NAMES = {"nld": "nl", "bel": "be", "deu": "de", "fra": "fr", "gbr": "uk", "usa": "us", "esp": "es",
                 "ita": "it", "aut": "at", "che": "ch", "lux": "lu", "dnk": "dk", "swe": "se", "nor": "no",
                 "pol": "pl", "prt": "pt", "irl": "ie"}
+
+
+NO_JOB_RIGHTS = (" Your account may not run queries in this project. Fill in a billing project: a project "
+                 "of your own where you may run queries. Reading the dataset is enough on the client side.")
 
 
 def parse_date(text: str) -> date:
@@ -105,6 +110,18 @@ def build_sql(dataset: str, start: date, end: date, brands: list[str] | None = N
     ])
 
 
+def job_project(dataset: str, billing: str = "") -> str:
+    """The project that runs and pays for the query job: ``billing``, or else the project of the dataset.
+
+    Reading a dataset and running a query are separate rights. On a client dataset with read access only,
+    the job has to run in a project where the account may create jobs.
+    """
+    project = billing.strip() or dataset.split(".")[0]
+    if not re.fullmatch(r"[A-Za-z0-9_\-]+", project):
+        raise ValueError(f"Billing project must be a project ID like my-project, got {project!r}.")
+    return project
+
+
 def output_name(start: date, end: date, brands: list[str] | None = None) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", brands[0]).strip("-") if brands else ""
     return f"{'branded-queries-' + slug if slug else 'queries'}_{start.isoformat()}_{end.isoformat()}.csv"
@@ -121,7 +138,8 @@ def _call(url: str, token: str, body: dict | None = None, params: dict | None = 
             detail = response.json()["error"]["message"]
         except (ValueError, KeyError, TypeError):
             detail = response.text
-        raise RuntimeError(f"BigQuery refused the request ({response.status_code}): {detail}")
+        hint = NO_JOB_RIGHTS if response.status_code == 403 and "bigquery.jobs.create" in str(detail) else ""
+        raise RuntimeError(f"BigQuery refused the request ({response.status_code}): {detail}{hint}")
     return response.json()
 
 
@@ -196,6 +214,8 @@ def main() -> int:
         brands = split_list(_ask("Brand name plus typos or variants, comma separated (empty = all queries)"))
         countries = split_list(_ask("Countries as three-letter codes, e.g. nld,bel (empty = all countries)"))
         sql = build_sql(dataset, start, end, brands, countries)
+        project = job_project(dataset, _ask("Billing project, where the query runs (empty = the project of the dataset)")
+                              if has_gcloud else "")
     except ValueError as err:
         print(f"\n{err}")
         return 1
@@ -205,14 +225,13 @@ def main() -> int:
         print("gcloud not found. Run the query above in the BigQuery console and save the result as CSV.")
         return 0
 
-    job_project = dataset.split(".")[0]
     path = Path(__file__).resolve().parent / output_name(start, end, brands)
     try:
         token = _gcloud("auth", "print-access-token")
-        print(f"This query scans {_size(bytes_scanned(sql, job_project, token))}.")
+        print(f"This query scans {_size(bytes_scanned(sql, project, token))}. It runs in project {project}.")
         if _ask("Run it? (y/n)", "y").lower() not in ("y", "yes", "j", "ja"):
             return 0
-        rows = run_to_csv(sql, job_project, token, path)
+        rows = run_to_csv(sql, project, token, path)
     except RuntimeError as err:
         print(f"\n{err}")
         return 1

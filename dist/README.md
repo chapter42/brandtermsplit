@@ -62,6 +62,7 @@ The app opens in your browser on http://localhost:8501. Stop it with Ctrl+C in t
 | Field | Required | What it does |
 | --- | --- | --- |
 | BigQuery dataset | yes | `project.dataset` of the bulk export; your gcloud project plus `searchconsole` is filled in |
+| Billing project | no | The project the query job runs in and is billed to. Empty runs it in the project of the dataset. Shown with the gcloud CLI only |
 | From / To | yes | The period; the last 52 whole weeks are filled in. Dates move to whole weeks, Monday to Sunday |
 | Brand name plus typos or variants | no | Comma-separated. Keeps only queries that contain one of these terms. Empty fetches all queries |
 | Countries | no | Three-letter codes such as `nld, bel`. Gives a clicks column per country. Empty fetches all countries |
@@ -112,7 +113,10 @@ Click a block, bar or dot in a chart to see the queries behind it.
 ### What it connects to
 
 - BigQuery, in step 1 only, through your own gcloud login. The query job runs in the project of the
-  dataset, so your account needs the right to run queries there.
+  dataset, so your account needs the right to run queries there. For a dataset you may only read, such as
+  a client's, fill in **Billing project**: a project of your own where you may run queries (the BigQuery
+  Job User role). The job then runs and is billed there; on the client's dataset, read access (BigQuery
+  Data Viewer) is enough.
 - Nothing else. The analysis runs on your machine and Streamlit's usage statistics are switched off in
   `.streamlit/config.toml`.
 
@@ -203,6 +207,7 @@ De schermteksten zijn Engels.
 | Veld | Verplicht | Wat het doet |
 | --- | --- | --- |
 | BigQuery dataset | ja | `project.dataset` van de bulkexport; je gcloud-project plus `searchconsole` staat al ingevuld |
+| Billing project | nee | Het project waarin de query draait en dat de kosten krijgt. Leeg draait de query in het project van de dataset. Alleen zichtbaar met de gcloud CLI |
 | From / To | ja | De periode; de laatste 52 hele weken staan al ingevuld. Datums schuiven naar hele weken, maandag tot en met zondag |
 | Brand name plus typos or variants | nee | Kommagescheiden. Houdt alleen zoekopdrachten over waar een van deze termen in zit. Leeg haalt alle zoekopdrachten op |
 | Countries | nee | Drieletterige codes zoals `nld, bel`. Geeft per land een kolom met klikken. Leeg haalt alle landen op |
@@ -253,7 +258,10 @@ Klik in een grafiek op een blok, staaf of punt om de zoekopdrachten erachter te 
 ### Waar de tool verbinding mee maakt
 
 - BigQuery, alleen in stap 1, via je eigen gcloud-login. De query draait in het project van de dataset;
-  je account moet daar dus query's mogen draaien.
+  je account moet daar dus query's mogen draaien. Mag je een dataset alleen lezen, zoals die van een klant,
+  vul dan **Billing project** in: een eigen project waarin je query's mag draaien (de rol BigQuery Job
+  User). De query draait dan daar en de kosten komen daar terecht; op de dataset van de klant is leesrecht
+  (BigQuery Data Viewer) genoeg.
 - Verder nergens mee. De analyse draait op je eigen computer en de gebruiksstatistieken van Streamlit staan
   uit in `.streamlit/config.toml`.
 
